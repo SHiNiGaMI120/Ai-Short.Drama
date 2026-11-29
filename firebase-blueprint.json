@@ -1,0 +1,215 @@
+{
+  "entities": {
+    "Niche": {
+      "title": "Niche",
+      "description": "One of the 5 vertical short-form video pilot niches configured by the user.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "slotIndex": {
+          "type": "integer",
+          "description": "Pilot slot index from 1 to 5."
+        },
+        "name": {
+          "type": "string",
+          "description": "Short niche display title."
+        },
+        "premise": {
+          "type": "string",
+          "description": "Core storytelling premise and viral hook style for this niche."
+        },
+        "toneStyle": {
+          "type": "string",
+          "description": "Pacing and emotional tone style."
+        },
+        "targetAudience": {
+          "type": "string",
+          "description": "Primary short-form viewer segment."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["en", "ar"],
+          "description": "Script generation language (English or Arabic)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "slotIndex",
+        "name",
+        "premise",
+        "toneStyle",
+        "targetAudience",
+        "languageCode",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "VideoProject": {
+      "title": "VideoProject",
+      "description": "Complete 9:16 vertical short-form video blueprint including hooks, multi-character script, shot list, subtitles, free audio, caption, and schedule.",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Owner Firebase Auth UID."
+        },
+        "nicheId": {
+          "type": "string",
+          "description": "Document ID of the associated niche."
+        },
+        "nicheName": {
+          "type": "string",
+          "description": "Denormalized niche title for quick display."
+        },
+        "episodeNumber": {
+          "type": "integer",
+          "description": "Episode index within the pilot or niche."
+        },
+        "title": {
+          "type": "string",
+          "description": "Episode working title."
+        },
+        "status": {
+          "type": "string",
+          "enum": ["SAMPLE", "DRAFT", "READY", "SCHEDULED", "PUBLISHED"],
+          "description": "Production workflow status. PUBLISHED is terminal."
+        },
+        "durationSeconds": {
+          "type": "integer",
+          "description": "Target runtime in seconds (15-90s)."
+        },
+        "languageCode": {
+          "type": "string",
+          "enum": ["en", "ar"],
+          "description": "Script language code."
+        },
+        "ideaAndAngle": {
+          "type": "string",
+          "description": "Deliverable 1: Viral concept and why it works now."
+        },
+        "primaryHook": {
+          "type": "string",
+          "description": "Deliverable 2: First 2-second scroll-stopping hook."
+        },
+        "altHooks": {
+          "type": "array",
+          "description": "Deliverable 2: Two alternative scroll-stopping hooks."
+        },
+        "scenes": {
+          "type": "array",
+          "description": "Deliverables 3-6: Ordered scene-by-scene script, shot list, character TTS voice profiles, and kinetic subtitle keywords."
+        },
+        "musicTrackName": {
+          "type": "string",
+          "description": "Deliverable 7: Royalty-free background music or sound design profile."
+        },
+        "musicLicense": {
+          "type": "string",
+          "description": "Deliverable 7: Safe free commercial license description."
+        },
+        "musicMood": {
+          "type": "string",
+          "enum": ["DRAMATIC", "COMEDY", "SUSPENSE", "HEARTWARMING"],
+          "description": "Soundtrack mood controlling the built-in royalty-free synth score."
+        },
+        "thumbnailConcept": {
+          "type": "string",
+          "description": "Deliverable 8: High-CTR vertical cover frame concept."
+        },
+        "caption": {
+          "type": "string",
+          "description": "Deliverable 8: Platform-ready post caption."
+        },
+        "hashtags": {
+          "type": "array",
+          "description": "Deliverable 8: Targeted discovery hashtags."
+        },
+        "callToAction": {
+          "type": "string",
+          "description": "Deliverable 8: Comment or share call to action."
+        },
+        "loopEndingCue": {
+          "type": "string",
+          "description": "How the last second seamlessly loops back to the hook."
+        },
+        "bestPostTime": {
+          "type": "string",
+          "description": "Deliverable 9: Recommended posting time window."
+        },
+        "targetPlatforms": {
+          "type": "array",
+          "description": "Deliverable 9: Target short-form platforms."
+        },
+        "scheduledSlot": {
+          "type": "string",
+          "description": "Deliverable 9: Assigned pilot release slot."
+        },
+        "automationNotes": {
+          "type": "string",
+          "description": "Deliverable 9: Zero-cost automated posting notes."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp written via FieldValue.serverTimestamp()."
+        }
+      },
+      "required": [
+        "userId",
+        "nicheId",
+        "nicheName",
+        "episodeNumber",
+        "title",
+        "status",
+        "durationSeconds",
+        "languageCode",
+        "ideaAndAngle",
+        "primaryHook",
+        "altHooks",
+        "scenes",
+        "musicTrackName",
+        "musicLicense",
+        "musicMood",
+        "thumbnailConcept",
+        "caption",
+        "hashtags",
+        "callToAction",
+        "loopEndingCue",
+        "bestPostTime",
+        "targetPlatforms",
+        "scheduledSlot",
+        "automationNotes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/niches/{nicheId}": {
+      "schema": { "$ref": "#/entities/Niche" },
+      "description": "User's 5 configured short-form video pilot niches."
+    },
+    "/users/{userId}/videos/{videoId}": {
+      "schema": { "$ref": "#/entities/VideoProject" },
+      "description": "User's generated and sample 9:16 vertical short-form video production projects."
+    }
+  }
+}

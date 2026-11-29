@@ -1,0 +1,6 @@
+{
+  "name": "ShortCraft",
+  "description": "Automated 9:16 vertical short-form video studio with AI script generation, multi-character voice-over, kinetic subtitles, and free publishing schedules.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

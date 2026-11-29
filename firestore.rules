@@ -1,0 +1,157 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Hardened global helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidNiche(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             data.slotIndex is int && data.slotIndex >= 1 && data.slotIndex <= 5 &&
+             data.name is string && data.name.size() >= 1 && data.name.size() <= 80 &&
+             data.premise is string && data.premise.size() >= 1 && data.premise.size() <= 400 &&
+             data.toneStyle is string && data.toneStyle.size() >= 1 && data.toneStyle.size() <= 120 &&
+             data.targetAudience is string && data.targetAudience.size() >= 1 && data.targetAudience.size() <= 120 &&
+             data.languageCode is string && data.languageCode.size() == 2 && data.languageCode in ['en', 'ar'];
+    }
+
+    function isValidVideo(data) {
+      return data.userId is string && data.userId.size() >= 1 && data.userId.size() <= 128 &&
+             isValidId(data.nicheId) &&
+             data.nicheName is string && data.nicheName.size() >= 1 && data.nicheName.size() <= 80 &&
+             data.episodeNumber is int && data.episodeNumber >= 1 && data.episodeNumber <= 100 &&
+             data.title is string && data.title.size() >= 1 && data.title.size() <= 120 &&
+             data.status is string && data.status.size() >= 1 && data.status.size() <= 20 &&
+             data.status in ['SAMPLE', 'DRAFT', 'READY', 'SCHEDULED', 'PUBLISHED'] &&
+             data.durationSeconds is int && data.durationSeconds >= 15 && data.durationSeconds <= 90 &&
+             data.languageCode is string && data.languageCode.size() == 2 && data.languageCode in ['en', 'ar'] &&
+             data.ideaAndAngle is string && data.ideaAndAngle.size() >= 1 && data.ideaAndAngle.size() <= 1000 &&
+             data.primaryHook is string && data.primaryHook.size() >= 1 && data.primaryHook.size() <= 260 &&
+             data.altHooks is list && data.altHooks.size() <= 4 &&
+             (data.altHooks.size() == 0 || (data.altHooks[0] is string && data.altHooks[0].size() <= 260)) &&
+             data.scenes is list && data.scenes.size() >= 1 && data.scenes.size() <= 12 &&
+             data.scenes[0] is map &&
+             data.musicTrackName is string && data.musicTrackName.size() >= 1 && data.musicTrackName.size() <= 160 &&
+             data.musicLicense is string && data.musicLicense.size() >= 1 && data.musicLicense.size() <= 160 &&
+             data.musicMood is string && data.musicMood.size() >= 1 && data.musicMood.size() <= 30 &&
+             data.musicMood in ['DRAMATIC', 'COMEDY', 'SUSPENSE', 'HEARTWARMING'] &&
+             data.thumbnailConcept is string && data.thumbnailConcept.size() >= 1 && data.thumbnailConcept.size() <= 500 &&
+             data.caption is string && data.caption.size() >= 1 && data.caption.size() <= 800 &&
+             data.hashtags is list && data.hashtags.size() <= 15 &&
+             (data.hashtags.size() == 0 || (data.hashtags[0] is string && data.hashtags[0].size() <= 60)) &&
+             data.callToAction is string && data.callToAction.size() >= 1 && data.callToAction.size() <= 200 &&
+             data.loopEndingCue is string && data.loopEndingCue.size() >= 1 && data.loopEndingCue.size() <= 300 &&
+             data.bestPostTime is string && data.bestPostTime.size() >= 1 && data.bestPostTime.size() <= 120 &&
+             data.targetPlatforms is list && data.targetPlatforms.size() <= 5 &&
+             (data.targetPlatforms.size() == 0 || (data.targetPlatforms[0] is string && data.targetPlatforms[0].size() <= 40)) &&
+             data.scheduledSlot is string && data.scheduledSlot.size() <= 120 &&
+             data.automationNotes is string && data.automationNotes.size() <= 600;
+    }
+
+    match /users/{userId}/niches/{nicheId} {
+      allow get: if isOwner(userId) && isValidId(nicheId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(nicheId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'slotIndex', 'name', 'premise', 'toneStyle',
+                         'targetAudience', 'languageCode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'slotIndex', 'name', 'premise', 'toneStyle',
+                         'targetAudience', 'languageCode', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidNiche(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(nicheId) &&
+                       isValidNiche(incoming()) &&
+                       incoming().userId == existing().userId &&
+                       incoming().slotIndex == existing().slotIndex &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time &&
+                       incoming().diff(existing()).affectedKeys().hasOnly([
+                         'name', 'premise', 'toneStyle', 'targetAudience', 'languageCode', 'updatedAt'
+                       ]);
+
+      allow delete: if isOwner(userId) && isValidId(nicheId);
+    }
+
+    match /users/{userId}/videos/{videoId} {
+      allow get: if isOwner(userId) && isValidId(videoId);
+      allow list: if isOwner(userId);
+
+      allow create: if isOwner(userId) &&
+                       isValidId(videoId) &&
+                       incoming().userId == request.auth.uid &&
+                       incoming().keys().hasAll([
+                         'userId', 'nicheId', 'nicheName', 'episodeNumber', 'title', 'status',
+                         'durationSeconds', 'languageCode', 'ideaAndAngle', 'primaryHook',
+                         'altHooks', 'scenes', 'musicTrackName', 'musicLicense', 'musicMood',
+                         'thumbnailConcept', 'caption', 'hashtags', 'callToAction',
+                         'loopEndingCue', 'bestPostTime', 'targetPlatforms', 'scheduledSlot',
+                         'automationNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       incoming().keys().hasOnly([
+                         'userId', 'nicheId', 'nicheName', 'episodeNumber', 'title', 'status',
+                         'durationSeconds', 'languageCode', 'ideaAndAngle', 'primaryHook',
+                         'altHooks', 'scenes', 'musicTrackName', 'musicLicense', 'musicMood',
+                         'thumbnailConcept', 'caption', 'hashtags', 'callToAction',
+                         'loopEndingCue', 'bestPostTime', 'targetPlatforms', 'scheduledSlot',
+                         'automationNotes', 'createdAt', 'updatedAt'
+                       ]) &&
+                       isValidVideo(incoming()) &&
+                       incoming().createdAt is timestamp && incoming().createdAt <= request.time &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time;
+
+      allow update: if isOwner(userId) &&
+                       isValidId(videoId) &&
+                       isValidVideo(incoming()) &&
+                       existing().status != 'PUBLISHED' &&
+                       incoming().userId == existing().userId &&
+                       incoming().nicheId == existing().nicheId &&
+                       incoming().createdAt == existing().createdAt &&
+                       incoming().updatedAt is timestamp && incoming().updatedAt <= request.time && (
+                         // Action 1: Update schedule or workflow status
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'status', 'scheduledSlot', 'bestPostTime', 'updatedAt'
+                         ]) ||
+                         // Action 2: Edit script, hooks, caption, or scenes before publishing
+                         incoming().diff(existing()).affectedKeys().hasOnly([
+                           'title', 'status', 'primaryHook', 'altHooks', 'caption', 'hashtags',
+                           'callToAction', 'scheduledSlot', 'bestPostTime', 'targetPlatforms',
+                           'scenes', 'updatedAt'
+                         ])
+                       );
+
+      allow delete: if isOwner(userId) && isValidId(videoId);
+    }
+  }
+}

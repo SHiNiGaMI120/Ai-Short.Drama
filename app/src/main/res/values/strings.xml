@@ -1,0 +1,20 @@
+<resources>
+    <string name="app_name">ShortCraft</string>
+    <string name="tagline">100% Free 9:16 AI Video Pipeline</string>
+    <string name="nav_preview">Studio</string>
+    <string name="nav_pilot">5 Niches</string>
+    <string name="nav_create">AI Writer</string>
+    <string name="nav_automate">Automate</string>
+    <string name="sign_in_with_google">Sign in with Google</string>
+    <string name="sign_out">Sign out</string>
+    <string name="auth_subtitle">Build, preview, and schedule unlimited 9:16 vertical short videos with zero watermarks and zero paid tools.</string>
+    <string name="export_mp4">Export 9:16 MP4</string>
+    <string name="share_video">Share MP4</string>
+    <string name="generate_episode">Generate 9-Step Episode</string>
+    <string name="generate_scene_art">Generate AI Frame</string>
+    <string name="copy_script">Copy</string>
+    <string name="edit_niche">Edit Niche</string>
+    <string name="save_changes">Save Changes</string>
+    <string name="cancel">Cancel</string>
+    <string name="delete_video">Delete Video</string>
+</resources>
